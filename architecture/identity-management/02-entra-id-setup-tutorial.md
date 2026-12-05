@@ -275,7 +275,7 @@ By default, **Sign out** ends only the Rosters session. Entra ID still knows you
    ```
 
 2. Add the printed line to `.env`.
-3. Restart the API: `docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml up -d api`.
+3. Restart the API: `docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml up -d --force-recreate api`.
 4. In Rosters, select **Sign out**. You go to Microsoft, then to the **You have signed out** page.
 
 > **Python note.** `quote(text, safe="")` encodes every special character for use inside a URL, for example `:` becomes `%3A` and `/` becomes `%2F`. The Entra logout address is a value **inside** the `rd` parameter, so it must be encoded; its own `post_logout_redirect_uri` value is encoded once more. The `f"..."` strings are *f-strings*: Python replaces `{tenant}` with the value of the variable.
@@ -313,6 +313,7 @@ The API refuses to start in production if `ROSTERS_PROXY_TENANT_ORGANISATIONS` i
 | After sign-in, the browser goes back to Microsoft again and again | The session cookie is not saved: `Secure` cookie over plain HTTP. | On `http://`, set `ROSTERS_AUTH_COOKIE_SECURE=false`. On a server, use HTTPS. |
 | oauth2-proxy log: an error that the e-mail address is missing | The person has no `email` claim (no mailbox, or step 1.3 not done). | Do step 1.3. If people have no mailboxes, change `emailClaim: email` to `emailClaim: preferred_username` in `compose.entra.yaml`. |
 | `403` "There is no active Rosters account for ..." | No account with that username, or the account is inactive. | Step 3. |
+| You changed `.env`, but the API still compares the old claim (the message shows your sign-in name, not the expected value) | Containers read `.env` only when they are **created**. `docker compose restart` does not read it again. | `docker compose ... up -d --force-recreate api`. Check with `docker compose ... exec api env \| grep ROSTERS_PROXY`. |
 | `identity.roles` is empty | The person has no app role assignment, or step 2.1 was not done. | Step 2.3. Sign out and sign in again: the roles are read at sign-in. |
 | `identity.groups` is empty | No groups claim (step 1.4), or more than 200 groups. | Step 1.4 with **Groups assigned to the application**. |
 | nginx log: `upstream sent too big header` | Very large tokens (many groups). | Increase `proxy_buffer_size` in `deploy/nginx/identity/entra/server.conf`. Better: use app roles instead of groups. |

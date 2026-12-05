@@ -145,8 +145,7 @@ oauth2-proxy sends these headers to nginx in its `202` answer (`injectResponseHe
 
 | Header | Claim | Example | Notes |
 |---|---|---|---|
-| `X-Auth-Request-User` | `oid` (the user ID claim) | `9f1c...` | The stable object ID of the person in Entra ID. |
-| `X-Auth-Request-Email` | `email` | `casey.morgan@contoso.com` | Only if the `email` optional claim is set up and the person has a mailbox. |
+| `X-Auth-Request-User` | `sub` | `2uXg2fa2CE...` | oauth2-proxy's user. A pairwise ID: different for each application. |
 | `X-Auth-Request-Preferred-Username` | `preferred_username` | `casey.morgan@contoso.com` | The sign-in name, usually the UPN. Rosters matches it to the account username. |
 | `X-Auth-Request-Name` | `name` | `Casey Morgan` | |
 | `X-Auth-Request-Object-Id` | `oid` | `9f1c...` | |
@@ -157,7 +156,9 @@ oauth2-proxy sends these headers to nginx in its `202` answer (`injectResponseHe
 
 A header is left out when its claim is not in the token.
 
-The ID token header is how **all** claims reach the application. The separate headers are easier to read in logs and in other tools. When both have a value, the API prefers the separate header for single values, and the ID token for lists (roles and groups), because a list in the token cannot be confused by commas.
+**There is no e-mail header.** oauth2-proxy stores the user ID claim (`userIDClaim: oid`) in the **e-mail** field of its session, and also writes it as `email` in its log. An `X-Auth-Request-Email` header would therefore carry the object ID, not the e-mail address. The `email` claim reaches the application in the ID token.
+
+The ID token header is how **all** claims reach the application. The separate headers are easier to read in logs and in other tools. When the ID token is there, the API takes every value from it (Entra ID signed it), and uses the separate headers only for values that the token does not have.
 
 **Size.** The ID token and a long group list can make large headers. The configuration allows them: nginx reads answers of up to 32 KB from oauth2-proxy, and uvicorn (the API server) accepts up to 64 KB of headers (`--h11-max-incomplete-event-size 65536`).
 

@@ -107,7 +107,7 @@ The ID token contains `email` only if the optional claim is set up: [guide 02, s
 3. Restart the API:
 
    ```bash
-   docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml up -d api
+   docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml up -d --force-recreate api
    ```
 
 ### A6. Sign in and check
@@ -203,7 +203,7 @@ Instead, you can edit the **Manifest** page of the app registration. Add this en
 
 ### B5. Tell Rosters to compare the attribute
 
-Add this line to `.env`, then restart the API (`docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml up -d api`):
+Add this line to `.env`, then restart the API (`docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml up -d --force-recreate api`):
 
 ```bash
 ROSTERS_PROXY_USERNAME_CLAIM=extn.testupn
@@ -248,8 +248,8 @@ The Entra ID set-up (test users, attributes, `.env`) does not change: the userna
 
 | Problem | Likely cause | What to do |
 |---|---|---|
-| `403` "There is no active Rosters account for ..." with your **real** sign-in name | `ROSTERS_PROXY_USERNAME_CLAIM` is not set, or the API was not restarted. | Step A5 (or B5). |
-| `403` "Your sign-in has no email claim to match an account" | The `email` optional claim is missing, the user has no **Email** value, or the session is older than the change. | Steps A2 and A4. Sign out and sign in again. |
+| `403` "There is no active Rosters account for ..." with your **real** sign-in name | `ROSTERS_PROXY_USERNAME_CLAIM` is not set, or the API container is older than the change in `.env` (`docker compose restart` does not read `.env` again). | Step A5 (or B5), with `--force-recreate`. Check: `docker compose ... exec api env \| grep ROSTERS_PROXY`. |
+| `403` "There is no active Rosters account for" followed by a GUID, or "Your sign-in has no email claim to match an account" | The `email` optional claim is missing, the user has no **Email** value, or the session is older than the change. | Steps A2 and A4. Sign out and sign in again. |
 | `403` "Your sign-in has no extn.testupn claim to match an account" | The user has no `testupn` value, the optional claim is missing, or the session is older than the change. | Steps B3 and B4. Sign out and sign in again. |
 | `403` "There is no active Rosters account for casey.morgan@riotinto.test" | The sample data is not loaded, or `ROSTERS_ORGANISATION_ID` is not the sample organisation. | Remove `ROSTERS_ORGANISATION_ID` from `.env`. Check that the `seed` service ran: `docker compose ... logs seed`. |
 | `403` "Your organisation is not set up to use Rosters." | The tenant ID in `.env` is not the tenant of the test user. | Check `ROSTERS_ENTRA_TENANT_ID`. |
