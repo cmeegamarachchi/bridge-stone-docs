@@ -9,6 +9,7 @@ The code is in a separate repository: **[cmeegamarachchi/roster-manager](https:/
 | Folder | What it contains | Who it is for |
 |---|---|---|
 | [`tutorials/prototype/`](tutorials/prototype/README.md) | Step-by-step tutorials for the Rosters prototype. Each tutorial explains one idea, and then you try it in the running application with the sample data. Start with the [tutorial index](tutorials/prototype/README.md). | Client staff, testers, business analysts and engineers who must learn the application |
+| [`architecture/`](architecture/identity-management/01-entra-id-architecture.md) | How parts of the system are built and configured. [`identity-management/`](architecture/identity-management/01-entra-id-architecture.md): sign-on with Microsoft Entra ID, its [architecture](architecture/identity-management/01-entra-id-architecture.md) and a [set-up guide](architecture/identity-management/02-entra-id-setup-tutorial.md). | Engineers and administrators who run or set up Rosters |
 | [`plans/`](plans/prototype-implementation-plan.md) | The [prototype implementation plan](plans/prototype-implementation-plan.md): how the prototype was built, in phases, and how it differs from the plan. | Engineers who build the prototype, and people who review the plan |
 
 ## Before you start
