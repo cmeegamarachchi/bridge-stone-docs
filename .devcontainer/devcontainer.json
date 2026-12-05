@@ -1,0 +1,23 @@
+{
+  "name": "bridge-stone-roster-manager-docs",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "zaaack.markdown-editor",
+        "ban.spellright",
+        "SyncfusionInc.Document-Viewer-VSCode-Extensions@4.0.5",
+        "RandomFractalsInc.vscode-vega-viewer",
+        "harehare.portable-kanban",
+        "Anthropic.claude-code"
+      ],
+      "settings": {
+        "workbench.editorAssociations": {
+          "*.md": "markdown-editor.customEditor"
+        }
+      }
+    }
+  }
+}
