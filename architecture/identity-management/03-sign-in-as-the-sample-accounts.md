@@ -104,10 +104,10 @@ The ID token contains `email` only if the optional claim is set up: [guide 02, s
    ```
 
 2. Leave `ROSTERS_ORGANISATION_ID` out of `.env`. The default is the sample organisation, `00000000-0000-4000-8000-000000000001`, which has the sample accounts.
-3. Restart the API:
+3. Recreate the API, so that it reads `.env` again ([guide 02, step 5.1](02-entra-id-setup-tutorial.md#51-restart-after-a-change)):
 
    ```bash
-   docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml up -d --force-recreate api
+   docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml up -d --force-recreate --no-deps api
    ```
 
 ### A6. Sign in and check
@@ -203,7 +203,7 @@ Instead, you can edit the **Manifest** page of the app registration. Add this en
 
 ### B5. Tell Rosters to compare the attribute
 
-Add this line to `.env`, then restart the API (`docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml up -d --force-recreate api`):
+Add this line to `.env`, then recreate the API (`docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml up -d --force-recreate --no-deps api`):
 
 ```bash
 ROSTERS_PROXY_USERNAME_CLAIM=extn.testupn
@@ -223,14 +223,15 @@ With `ROSTERS_PROXY_USERNAME_CLAIM=extn.testupn`, a user **without** `testupn` c
 ## 4. Go back to normal sign-in
 
 1. Remove `ROSTERS_PROXY_USERNAME_CLAIM` from `.env` (the default is then `preferred_username`), or set it to `preferred_username`.
-2. Restart the API (step A5).
+2. Recreate the API (step A5).
 3. Delete the test users, or remove their assignment to the Rosters application.
 4. Method B only: remove the `testupn` values (send the PATCH request of step B3 with `null`). You can keep the attribute and the optional claim: without values, they do nothing.
 
-To go back to the **development** sign-in (choose a sample account from a list, without Entra ID), start the stack without `compose.entra.yaml`:
+To go back to the **development** sign-in (choose a sample account from a list, without Entra ID), start the stack without `compose.entra.yaml`. `--remove-orphans` stops the `oauth2-proxy` container, which the stack no longer uses. If you set `COMPOSE_FILE` (guide 02, step 5), unset it first.
 
 ```bash
-docker compose up --build -d
+unset COMPOSE_FILE
+docker compose up --build -d --remove-orphans
 ```
 
 ## 5. Reset the sample data

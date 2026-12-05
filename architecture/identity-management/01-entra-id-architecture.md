@@ -156,7 +156,7 @@ oauth2-proxy sends these headers to nginx in its `202` answer (`injectResponseHe
 
 A header is left out when its claim is not in the token.
 
-**There is no e-mail header.** oauth2-proxy stores the user ID claim (`userIDClaim: oid`) in the **e-mail** field of its session, and also writes it as `email` in its log. An `X-Auth-Request-Email` header would therefore carry the object ID, not the e-mail address. The `email` claim reaches the application in the ID token.
+**There is no e-mail header.** oauth2-proxy stores the user ID claim (`userIDClaim: oid`) in the **e-mail** field of its session, and also writes it as `email` in its log. An `X-Auth-Request-Email` header would therefore carry the object ID, not the e-mail address. The `email` claim reaches the application in the ID token. nginx still sets `X-Auth-Request-Email` from oauth2-proxy's (now empty) answer, so it removes any `X-Auth-Request-Email` header that a browser sends.
 
 The ID token header is how **all** claims reach the application. The separate headers are easier to read in logs and in other tools. When the ID token is there, the API takes every value from it (Entra ID signed it), and uses the separate headers only for values that the token does not have.
 

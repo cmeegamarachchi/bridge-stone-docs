@@ -44,7 +44,7 @@ Open the **Microsoft Entra admin center** (<https://entra.microsoft.com>) and si
 
 1. Go to **Authentication** (in the app registration).
 2. Under **Web** > **Redirect URIs**, select **Add URI** and add `http://localhost:8080/signed-out`. Entra ID only sends people to an address that is in this list, also after sign-out.
-3. Optional: set **Front-channel logout URL** to `http://localhost:8080/oauth2/sign_out`. Then, when the person signs out of another Microsoft application, Entra ID also ends the Rosters session.
+3. Leave **Front-channel logout URL** empty. Entra ID would call it in a hidden frame from its own site, and the browser does not send the Rosters cookie there (`SameSite=Lax`), so it cannot end the Rosters session.
 4. Leave **Access tokens** and **ID tokens** (under "Implicit grant and hybrid flows") **off**. oauth2-proxy uses the safer authorization code flow.
 5. Select **Save**.
 
@@ -213,6 +213,27 @@ docker compose ps
 
 To go back to the development sign-in, start the stack without `compose.entra.yaml` (and `unset COMPOSE_FILE`).
 
+### 5.1 Restart after a change
+
+A container reads `.env` and the files in `secrets/` only when Docker **creates** it. `docker compose restart` and `docker compose up -d` without a change to the Compose files keep the old container, with the old values. So after a change, **recreate** the containers with `--force-recreate`:
+
+| You changed | Command |
+|---|---|
+| Anything, or you are not sure | `docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml up -d --build --force-recreate` |
+| `ROSTERS_PROXY_USERNAME_CLAIM`, `ROSTERS_SIGN_OUT_URL` or `ROSTERS_ORGANISATION_ID` (only the API reads them) | `docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml up -d --force-recreate --no-deps api` |
+| A file in `secrets/`, or `ROSTERS_ENTRA_*`, `ROSTERS_PUBLIC_URL`, `ROSTERS_AUTH_COOKIE_SECURE` | `docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml up -d --force-recreate oauth2-proxy proxy api` |
+| The roster-manager code | `docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml up -d --build` |
+
+- `--build` builds the images again from the code. It is fast when nothing changed.
+- When you recreate `oauth2-proxy`, recreate `proxy` (nginx) too. nginx looks up the address of oauth2-proxy only when it starts, and a new container can have a new address.
+- Never use `down -v` only to restart: `-v` deletes the database volume, with all the data.
+
+To check that the API has the new value, for example:
+
+```bash
+docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml exec api printenv ROSTERS_SIGN_OUT_URL
+```
+
 ## 6. Sign in and check the claims
 
 1. Open a **private browser window** and go to <http://localhost:8080>.
@@ -253,7 +274,7 @@ The answer must be `401` with `{"detail":"Not signed in"}`. nginx asked oauth2-p
 |---|---|---|
 | A Microsoft page: "AADSTS50105 ... not assigned to a role for the application" | Assignment is required, and you are not assigned. | Step 2.3. |
 | `{"detail":"There is no active Rosters account for ..."}` | Entra ID signed you in, but Rosters has no active account with that username. | Step 3. Check the spelling of the username. |
-| `{"detail":"Your organisation is not set up to use Rosters."}` | The tenant ID in the token is not the one in `ROSTERS_ENTRA_TENANT_ID`. | Check `.env`, then restart the API. |
+| `{"detail":"Your organisation is not set up to use Rosters."}` | The tenant ID in the token is not the one in `ROSTERS_ENTRA_TENANT_ID`. | Check `.env`, then recreate the API ([step 5.1](#51-restart-after-a-change)). |
 
 ## 7. Set up sign-out
 
@@ -275,7 +296,7 @@ By default, **Sign out** ends only the Rosters session. Entra ID still knows you
    ```
 
 2. Add the printed line to `.env`.
-3. Restart the API: `docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml up -d --force-recreate api`.
+3. Recreate the API ([step 5.1](#51-restart-after-a-change)): `docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml up -d --force-recreate --no-deps api`.
 4. In Rosters, select **Sign out**. You go to Microsoft, then to the **You have signed out** page.
 
 > **Python note.** `quote(text, safe="")` encodes every special character for use inside a URL, for example `:` becomes `%3A` and `/` becomes `%2F`. The Entra logout address is a value **inside** the `rd` parameter, so it must be encoded; its own `post_logout_redirect_uri` value is encoded once more. The `f"..."` strings are *f-strings*: Python replaces `{tenant}` with the value of the variable.
@@ -312,7 +333,9 @@ The API refuses to start in production if `ROSTERS_PROXY_TENANT_ORGANISATIONS` i
 | Microsoft page: `AADSTS7000215: Invalid client secret` | The secret file has the **Secret ID**, a new line at the end, or an expired secret. | Step 1.2 and step 4.2 (use `printf '%s'`). Restart oauth2-proxy. |
 | After sign-in, the browser goes back to Microsoft again and again | The session cookie is not saved: `Secure` cookie over plain HTTP. | On `http://`, set `ROSTERS_AUTH_COOKIE_SECURE=false`. On a server, use HTTPS. |
 | `403` "There is no active Rosters account for ..." | No account with that username, or the account is inactive. | Step 3. |
-| You changed `.env`, but the API still compares the old claim (the message shows your sign-in name, not the expected value) | Containers read `.env` only when they are **created**. `docker compose restart` does not read it again. | `docker compose ... up -d --force-recreate api`. Check with `docker compose ... exec api env \| grep ROSTERS_PROXY`. |
+| You changed `.env`, but the API still compares the old claim (the message shows your sign-in name, not the expected value) | Containers read `.env` only when they are **created**. `docker compose restart` does not read it again. | [Step 5.1](#51-restart-after-a-change). Check with `docker compose ... exec api env \| grep ROSTERS_PROXY`. |
+| **Sign out** opens Rosters again at once, without the Microsoft page | `ROSTERS_SIGN_OUT_URL` is not set (or the API is older than the change), so only the Rosters session ended. Entra ID still knows you. | Step 7, then recreate the API. Check `sign_out_url` in `/api/v1/me`. |
+| **Sign out** ends with an Entra ID error about the redirect URI | `/signed-out` is not a redirect URI of the app registration, or the address in `ROSTERS_SIGN_OUT_URL` has a different scheme or port. | Step 1.1. Build the value again with the right public address (step 7). |
 | `identity.roles` is empty | The person has no app role assignment, or step 2.1 was not done. | Step 2.3. Sign out and sign in again: the roles are read at sign-in. |
 | `identity.groups` is empty | No groups claim (step 1.4), or more than 200 groups. | Step 1.4 with **Groups assigned to the application**. |
 | nginx log: `upstream sent too big header` | Very large tokens (many groups). | Increase `proxy_buffer_size` in `deploy/nginx/identity/entra/server.conf`. Better: use app roles instead of groups. |
@@ -338,4 +361,5 @@ docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml lo
 | `.env` (optional) | `ROSTERS_ORGANISATION_ID`, `ROSTERS_PROXY_USERNAME_CLAIM` | `00000000-0000-4000-8000-000000000001`, `preferred_username` (tests with the sample data: see [guide 03](03-sign-in-as-the-sample-accounts.md)) |
 | `secrets/` | `entra_client_secret`, `oauth2_proxy_cookie_secret` | Step 4.2 |
 | Command | Development | `docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml up --build -d` |
+| Command | Restart after a change to `.env` or `secrets/` | `docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml up -d --build --force-recreate` (step 5.1) |
 | Command | Production | `docker compose -f compose.yaml -f compose.prod.yaml -f compose.entra.yaml up -d` |
