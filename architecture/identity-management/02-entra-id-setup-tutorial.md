@@ -11,7 +11,7 @@
 
 1. Register Rosters in Entra ID (the **app registration**).
 2. Define the app roles, and choose who can sign in.
-3. Create a Rosters account for each person who will sign in (or, for testing, map test users to the sample accounts).
+3. Create a Rosters account for each person who will sign in (for tests with the sample data, see [guide 03](03-sign-in-as-the-sample-accounts.md)).
 4. Configure roster-manager: `.env` and two secret files.
 5. Start the stack with Entra ID sign-on.
 6. Sign in and check the claims that reach the application.
@@ -123,99 +123,13 @@ Create the accounts **before** you turn on Entra ID sign-on, while you can still
 
 Create at least one account with the **Administrator** role for yourself. Without it, nobody can manage accounts after the change.
 
-The sample accounts (for example `casey.morgan@riotinto.test`) are not in your Entra tenant, so nobody can sign in as them with Entra ID.
+The sample accounts (for example `casey.morgan@riotinto.test`) are not in your Entra tenant, so nobody can sign in as them with the default set-up. Section 3.1 explains what to do for tests.
 
 If your users sign in with a name that is different from their account username, change the claim that Rosters compares: set `ROSTERS_PROXY_USERNAME_CLAIM=email` (or `upn`) in `.env`.
 
-### 3.1 For testing only: sign in as the sample accounts
+### 3.1 For testing: the sample accounts
 
-The sample data already has accounts such as `casey.morgan@riotinto.test` (supervisor) and `jordan.lee@riotinto.test` (administrator). The tutorials use them. To sign in **as** these accounts with real Entra ID users, give each test user a custom attribute, `testupn`, that holds the sample username. Then tell Rosters to compare this attribute instead of the sign-in name.
-
-| Entra ID test user | `testupn` | Rosters account |
-|---|---|---|
-| `test.supervisor@contoso.com` | `casey.morgan@riotinto.test` | Casey Morgan, Supervisor |
-| `test.admin@contoso.com` | `jordan.lee@riotinto.test` | Jordan Lee, Administrator |
-
-You do not need to create Rosters accounts for this: the sample accounts exist already.
-
-> **Warning.** Use this only in development and test tenants. Anyone who can change `testupn` on a user can sign in as **any** Rosters account. In production, Rosters must compare the sign-in name (`preferred_username`), which only Entra ID controls.
-
-**How it works.** Entra ID can store extra values on users in a **directory extension attribute**. An attribute belongs to one app registration. Its full name is `extension_<client ID without dashes>_testupn`. You add it to the ID token as an optional claim. In the token, its name is short: `extn.testupn`. Rosters receives the whole ID token (`X-Auth-Request-Id-Token`), so it can read any claim, including this one. Nothing changes in nginx or oauth2-proxy.
-
-The commands below use the Azure CLI (`az`), signed in to your tenant with `az login --tenant <tenant ID>`. The Azure CLI is also in **Azure Cloud Shell** in the Azure portal. You can send the same requests with **Graph Explorer** (<https://developer.microsoft.com/graph/graph-explorer>). Your Entra role must allow the changes: **Application Administrator** (or owner of the app registration) for steps 2 and 4, and **User Administrator** for step 3.
-
-1. **Find the IDs.** Set two shell variables. The *object ID* of the app registration is different from its client ID; this command finds it.
-
-   ```bash
-   CLIENT_ID=<Application (client) ID from step 1>
-   APP_OBJECT_ID=$(az ad app show --id "$CLIENT_ID" --query id -o tsv)
-   ATTRIBUTE="extension_${CLIENT_ID//-/}_testupn"
-   echo "$ATTRIBUTE"
-   ```
-
-   `${CLIENT_ID//-/}` is a bash feature: it removes every `-` from the value. The output looks like `extension_0a1b2c3d4e5f60718293a4b5c6d7e8f9_testupn`.
-
-2. **Create the attribute** on the app registration. Do this once.
-
-   ```bash
-   az rest --method POST \
-     --uri "https://graph.microsoft.com/v1.0/applications/$APP_OBJECT_ID/extensionProperties" \
-     --headers Content-Type=application/json \
-     --body '{"name": "testupn", "dataType": "String", "targetObjects": ["User"]}'
-   ```
-
-   The answer contains `"name": "extension_..._testupn"`. It must be the same as `$ATTRIBUTE`.
-
-3. **Set the value on each test user.** The value is the username of the Rosters account (at most 256 characters).
-
-   ```bash
-   az rest --method PATCH \
-     --uri "https://graph.microsoft.com/v1.0/users/test.supervisor@contoso.com" \
-     --headers Content-Type=application/json \
-     --body "{\"$ATTRIBUTE\": \"casey.morgan@riotinto.test\"}"
-   ```
-
-   To check the value:
-
-   ```bash
-   az rest --method GET \
-     --uri "https://graph.microsoft.com/v1.0/users/test.supervisor@contoso.com?\$select=userPrincipalName,$ATTRIBUTE"
-   ```
-
-   To remove the value later, send the PATCH request with `null` instead of the username.
-
-4. **Add the attribute to the ID token.** The **Token configuration** page cannot do this for an ID token, so change the optional claims of the app registration directly. This request **replaces** all optional claims, so it also repeats `email` and `upn` from step 1.3.
-
-   ```bash
-   az rest --method PATCH \
-     --uri "https://graph.microsoft.com/v1.0/applications/$APP_OBJECT_ID" \
-     --headers Content-Type=application/json \
-     --body "{\"optionalClaims\": {\"idToken\": [
-       {\"name\": \"email\", \"essential\": false},
-       {\"name\": \"upn\", \"essential\": false},
-       {\"name\": \"$ATTRIBUTE\", \"source\": \"user\", \"essential\": false}
-     ]}}"
-   ```
-
-   Instead, you can edit the **Manifest** page of the app registration. Add this entry to `optionalClaims` > `idToken`, with your own attribute name:
-
-   ```json
-   { "name": "extension_0a1b2c3d4e5f60718293a4b5c6d7e8f9_testupn", "source": "user", "essential": false }
-   ```
-
-5. **Tell Rosters to compare the attribute.** Add this line to `.env`, then restart the API (`docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml up -d api`):
-
-   ```bash
-   ROSTERS_PROXY_USERNAME_CLAIM=extn.testupn
-   ```
-
-   Also leave `ROSTERS_ORGANISATION_ID` unset (or set it to the sample organisation, `00000000-0000-4000-8000-000000000001`), because the sample accounts are in the sample organisation.
-
-6. **Check.** Sign out, then sign in as `test.supervisor@contoso.com` (a new sign-in gets a new ID token with the claim). Open `/api/v1/me`:
-   - `username` is `casey.morgan@riotinto.test`, and `roles` is `["Supervisor"]`: Rosters chose the sample account.
-   - `identity.username` is still `test.supervisor@contoso.com`: this is who signed in at Entra ID. The audit log records the Rosters account (Casey Morgan).
-
-With `ROSTERS_PROXY_USERNAME_CLAIM=extn.testupn`, a user **without** `testupn` cannot sign in to Rosters: they get `403` "Your sign-in has no extn.testupn claim to match an account". To go back to normal sign-in, remove the line from `.env` and restart the API.
+To use the sample data (for example `casey.morgan@riotinto.test`) with Entra ID sign-on, you do not create accounts. Instead, map test users in Entra ID to the sample accounts: see [03. Sign in as the sample accounts](03-sign-in-as-the-sample-accounts.md).
 
 ## 4. Configure roster-manager
 
@@ -396,7 +310,6 @@ The API refuses to start in production if `ROSTERS_PROXY_TENANT_ORGANISATIONS` i
 | `identity.roles` is empty | The person has no app role assignment, or step 2.1 was not done. | Step 2.3. Sign out and sign in again: the roles are read at sign-in. |
 | `identity.groups` is empty | No groups claim (step 1.4), or more than 200 groups. | Step 1.4 with **Groups assigned to the application**. |
 | nginx log: `upstream sent too big header` | Very large tokens (many groups). | Increase `proxy_buffer_size` in `deploy/nginx/identity/entra/server.conf`. Better: use app roles instead of groups. |
-| `403` "Your sign-in has no extn.testupn claim to match an account" | Step 3.1: the user has no `testupn` value, the optional claim is missing (step 3.1.4), or the session is older than the change. | Check the value (step 3.1.3) and the optional claims. Sign out and sign in again. |
 | You changed the app roles, but Rosters shows the old ones | The session still has the old token. | Sign out and sign in again, or wait for the refresh (30 minutes). |
 
 To see what oauth2-proxy does, read its log:
@@ -416,8 +329,7 @@ docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml lo
 | `.env` | `ROSTERS_ENTRA_TENANT_ID`, `ROSTERS_ENTRA_CLIENT_ID` | GUIDs from the app registration |
 | `.env` | `ROSTERS_AUTH_COOKIE_SECURE` | `false` (plain HTTP only) |
 | `.env` | `ROSTERS_SIGN_OUT_URL` | Output of step 7 |
-| Entra ID, app registration (test only) | directory extension attribute, optional claim | `extension_<client ID without dashes>_testupn`, in the token `extn.testupn` |
-| `.env` (optional) | `ROSTERS_ORGANISATION_ID`, `ROSTERS_PROXY_USERNAME_CLAIM` | `00000000-0000-4000-8000-000000000001`, `preferred_username` (test only: `extn.testupn`) |
+| `.env` (optional) | `ROSTERS_ORGANISATION_ID`, `ROSTERS_PROXY_USERNAME_CLAIM` | `00000000-0000-4000-8000-000000000001`, `preferred_username` (tests with the sample data: see [guide 03](03-sign-in-as-the-sample-accounts.md)) |
 | `secrets/` | `entra_client_secret`, `oauth2_proxy_cookie_secret` | Step 4.2 |
 | Command | Development | `docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml up --build -d` |
 | Command | Production | `docker compose -f compose.yaml -f compose.prod.yaml -f compose.entra.yaml up -d` |
