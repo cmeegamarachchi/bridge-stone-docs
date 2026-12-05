@@ -312,7 +312,7 @@ The image version is fixed (`quay.io/oauth2-proxy/oauth2-proxy:v7.15.6`). Update
 ## 11. Limits that you should know
 
 - **Group overage.** If a person is in more than 200 groups, Entra ID leaves the groups out of the token. oauth2-proxy can then ask Microsoft Graph, but only with the `User.Read` permission. Prefer **app roles**, or the groups claim option "Groups assigned to the application", which avoids the problem.
-- **No e-mail claim.** If a person has no mailbox, the `email` claim is empty. oauth2-proxy uses the e-mail address in the session; see the troubleshooting section of the [set-up guide](02-entra-id-setup-tutorial.md#9-troubleshooting).
+- **No e-mail claim.** If a person has no mailbox and no **Email** value, the ID token has no `email` claim. Sign-in still works (oauth2-proxy identifies people by `oid`), but `ROSTERS_PROXY_USERNAME_CLAIM=email` cannot find their account.
 - **The headers also go to the `web` container.** nginx sets them at server level, so the static web server receives them too. It ignores them.
 
 ## 12. References
