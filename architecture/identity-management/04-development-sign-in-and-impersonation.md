@@ -7,6 +7,27 @@
 | **You need** | The roster-manager project and its development container. No Entra ID set-up. |
 | **Use only in** | Development and test. Rosters refuses this mode everywhere else (section 8). |
 
+## Summary
+
+In development mode, Rosters does not use Entra ID: you choose any account of the sample data from a list and use Rosters with exactly that account's permissions.
+Start the stack without `compose.entra.yaml`, open <http://localhost:8080>, and choose an account; **Switch user** in the user menu changes to another one.
+
+Run these commands in the **roster-manager** folder, in the development container:
+
+```bash
+# Start the stack in development mode (and stop oauth2-proxy if it still runs).
+unset COMPOSE_FILE
+docker compose up --build -d --remove-orphans
+
+# Check: this lists the accounts. {"detail":"Not found"} means the stack is still in Entra ID mode.
+curl -s http://localhost:8080/auth/dev/accounts
+
+# Back to Entra ID sign-on later:
+docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml up -d --build --force-recreate
+```
+
+The rest of this guide explains each step in detail.
+
 ## What you will learn
 
 - How to start the stack **without** Entra ID sign-on.

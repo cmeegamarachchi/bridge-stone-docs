@@ -1,5 +1,28 @@
 # Six-minute client demo: plan, publish, and a sick call on the night shift
 
+## Summary
+
+Casey Morgan, a supervisor, creates and publishes the Rail Controllers' plan for the next fortnight. Tonight at 23:00, controller Ben Taylor goes home sick, and Casey calls in Daniel Murphy for the rest of the night and publishes the change.
+
+Start the stack in dev mode. Run the commands in the roster-manager folder:
+
+```bash
+cp -n .env.example .env                  # first time only: create the settings file
+
+# If the Entra ID stack is running, stop it. -v also deletes the data, so the sample data loads fresh.
+docker compose -f compose.yaml -f compose.override.yaml -f compose.entra.yaml down -v
+
+docker compose up --build -d --remove-orphans   # dev mode: starts everything and loads the sample data
+docker compose logs -f seed                      # wait for the seed to finish, then press Ctrl+C
+python3 docs/tutorials/util/tutorial_date.py     # must say "Your today : Mon 30 Nov 2026"
+```
+
+Open <http://localhost:8080>. On **Choose who you are**, click **Casey Morgan**. In dev mode, **Switch user** (click your name at the bottom of the left menu) changes person in one click. You can use it to show **Daniel Murphy**'s **My roster** at the end. In dev mode, use the plain `docker compose` commands wherever this guide shows the Entra ID ones.
+
+To reset after a rehearsal: `docker compose down -v`, then `docker compose up --build -d`. Do it before midnight Perth time (section 3).
+
+The detailed guide follows.
+
 | | |
 |---|---|
 | **For** | The presenter |
