@@ -219,7 +219,7 @@ classDiagram
 
 - `IdentityClaims` (in `features/common/current_user.py`) is what Entra ID said: the main claims as fields, and **every** claim of the ID token in `claims`.
 - `CurrentUser.roles` and `CurrentUser.facts` are the **Rosters** roles and permissions. `can()` and `require()` use only these. They never look at `identity`.
-- In development mode (`ROSTERS_AUTH_MODE=dev`), `identity` is `None`.
+- In development mode (`ROSTERS_AUTH_MODE=dev`), `identity` is `None`. [Guide 04](04-development-sign-in-and-impersonation.md) describes that mode.
 
 A short look at the code that reads a list claim, for example the roles:
 

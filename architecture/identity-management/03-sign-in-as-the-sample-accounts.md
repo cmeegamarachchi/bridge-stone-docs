@@ -227,7 +227,7 @@ With `ROSTERS_PROXY_USERNAME_CLAIM=extn.testupn`, a user **without** `testupn` c
 3. Delete the test users, or remove their assignment to the Rosters application.
 4. Method B only: remove the `testupn` values (send the PATCH request of step B3 with `null`). You can keep the attribute and the optional claim: without values, they do nothing.
 
-To go back to the **development** sign-in (choose a sample account from a list, without Entra ID), start the stack without `compose.entra.yaml`. `--remove-orphans` stops the `oauth2-proxy` container, which the stack no longer uses. If you set `COMPOSE_FILE` (guide 02, step 5), unset it first.
+To go back to the **development** sign-in (choose a sample account from a list, without Entra ID), start the stack without `compose.entra.yaml` ([guide 04](04-development-sign-in-and-impersonation.md) explains it in full). `--remove-orphans` stops the `oauth2-proxy` container, which the stack no longer uses. If you set `COMPOSE_FILE` (guide 02, step 5), unset it first.
 
 ```bash
 unset COMPOSE_FILE

@@ -211,7 +211,7 @@ export COMPOSE_FILE=compose.yaml:compose.override.yaml:compose.entra.yaml
 docker compose ps
 ```
 
-To go back to the development sign-in, start the stack without `compose.entra.yaml` (and `unset COMPOSE_FILE`).
+To go back to the development sign-in, start the stack without `compose.entra.yaml` (and `unset COMPOSE_FILE`): see [04. Development sign-in](04-development-sign-in-and-impersonation.md).
 
 ### 5.1 Restart after a change
 
