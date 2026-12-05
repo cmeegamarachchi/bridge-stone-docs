@@ -164,8 +164,13 @@ printf '%s' '<the client secret Value>' > secrets/entra_client_secret
 # A random key that oauth2-proxy uses to protect its cookie (32 bytes, base64).
 python3 -c 'import os, base64; print(base64.urlsafe_b64encode(os.urandom(32)).decode(), end="")' \
   > secrets/oauth2_proxy_cookie_secret
-chmod 600 secrets/*
+# Only you can open the folder, but the files must be readable: oauth2-proxy runs as
+# another user (UID 65532), and Docker Compose keeps the file permissions.
+chmod 700 secrets
+chmod 644 secrets/entra_client_secret secrets/oauth2_proxy_cookie_secret
 ```
+
+Do **not** use `chmod 600` on the files. Then oauth2-proxy cannot read them, and it stops at start-up (see [Troubleshooting](#9-troubleshooting)).
 
 > **Python note.** `os.urandom(32)` returns 32 random bytes from the operating system, which is safe for keys. `base64.urlsafe_b64encode` turns the bytes into text that oauth2-proxy can read. `end=""` stops `print` from adding a new line.
 
@@ -301,6 +306,7 @@ The API refuses to start in production if `ROSTERS_PROXY_TENANT_ORGANISATIONS` i
 | Problem | Likely cause | What to do |
 |---|---|---|
 | `docker compose` stops with `required variable ROSTERS_PUBLIC_URL is missing a value` | `.env` does not have the value. | Step 4.1. The message names the missing value. |
+| The application opens without the Microsoft sign-in page, or does not open at all. `docker compose ps` shows `oauth2-proxy` and `proxy` as **Restarting**. The oauth2-proxy log says `could not read cookie secret file` or `could not read client secret file`; the nginx log says `host not found in upstream "oauth2-proxy:4180"`. | oauth2-proxy cannot read the files in `secrets/` (for example after `chmod 600`). nginx fails because oauth2-proxy is not running. | `chmod 644 secrets/entra_client_secret secrets/oauth2_proxy_cookie_secret`, then `docker compose ... up -d --force-recreate oauth2-proxy proxy`. (`--force-recreate` is needed: a container that restarts again and again is not replaced by a normal `up -d`.) |
 | oauth2-proxy log: `error performing OIDC discovery` or the container restarts | The tenant ID is wrong, or the container cannot reach `login.microsoftonline.com`. | Check `ROSTERS_ENTRA_TENANT_ID`. Check outbound network access. |
 | Microsoft page: `AADSTS50011: The redirect URI ... does not match` | `ROSTERS_PUBLIC_URL` and the redirect URI in Entra ID are different (scheme, port, or `/` at the end). | Make them the same (step 1 and step 4.1). |
 | Microsoft page: `AADSTS7000215: Invalid client secret` | The secret file has the **Secret ID**, a new line at the end, or an expired secret. | Step 1.2 and step 4.2 (use `printf '%s'`). Restart oauth2-proxy. |
