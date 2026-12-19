@@ -1,6 +1,6 @@
 # A1. Sample data at a glance
 
-The sample data comes from the client's three workbooks: **Train Control**, **Integrated Systems** and **O&M Perth**. Every name and SAP number in it is made up: the real ones never enter the project. The dates are the real workbook dates.
+The sample data comes from the client's three workbooks: **Train Control**, **Integrated Systems** and **O&M Perth**. Every name and SAP number in it is made up: the real ones never enter the project. The dates on this page are the workbooks' own. When Rosters loads the data, it moves every date by whole weeks to match today: see **The dates in the tutorials** in the [tutorials overview](README.md).
 
 This page describes the data as it is **after a fresh load**. Tutorials that change the data (see the table at the top of each one) add to it.
 

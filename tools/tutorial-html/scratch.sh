@@ -30,7 +30,7 @@ case "${1:-}" in
     export ROSTERS_ENVIRONMENT=development ROSTERS_AUTH_MODE=dev ROSTERS_DB_NAME=$DB
     ROSTERS_DB_PASSWORD="$(grep '^ROSTERS_DB_PASSWORD=' ../.env | cut -d= -f2-)"; export ROSTERS_DB_PASSWORD
     .venv/bin/alembic upgrade head >/dev/null
-    .venv/bin/python -m rosters.seed | tail -1
+    .venv/bin/python -m rosters.seed --no-shift | tail -1   # the dates the tutorials use
     mkdir -p "$HERE/out"
     nohup .venv/bin/uvicorn rosters.api.main:app --port 8000 > "$HERE/out/api.log" 2>&1 &
     echo $! > "$PIDFILE"

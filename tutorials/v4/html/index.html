@@ -308,11 +308,19 @@ figcaption{margin-top:8px;font-size:14px;color:var(--mute);max-width:72ch}
 <li>Requirement IDs (<code>REQ-62</code>), check IDs (<code>CHK-02</code>) and model decisions (<code>M-6</code>) refer to the <a href="https://github.com/cmeegamarachchi/roster-manager/blob/main/docs/requirments/v4/05.domain-requirements-for-review-v4.md" target="_blank" rel="noopener">requirements</a> and the <a href="https://github.com/cmeegamarachchi/roster-manager/blob/main/docs/domain-model/v4/model.md" target="_blank" rel="noopener">domain model</a> in the roster-manager project.</li>
 </ul>
 <h2>The dates in the tutorials</h2>
-<p>The sample data uses the <strong>real dates</strong> from the client&#39;s workbooks. They are not moved to match today&#39;s date.</p>
+<p>The tutorials use the <strong>dates in the client&#39;s workbooks</strong>:</p>
 <ul>
 <li>Everything up to <strong>Sunday 27 December 2026</strong> is <strong>published</strong> history.</li>
 <li>From <strong>Monday 28 December 2026</strong> to the end of 2027, the roster is a <strong>draft</strong>.</li>
 <li>Most tutorials work in <strong>January 2027</strong>, in the draft.</li>
+</ul>
+<p>When Rosters loads the sample data, it <strong>moves every date by whole weeks</strong>, so that the sample stays current. Monday 14 December 2026 in the workbooks becomes the Monday of the week in which you load the data. A Monday stays a Monday, and the roster is the same, only later. Public holidays move too, and keep their names. If you load the data in the week of 14 December 2026, nothing moves.</p>
+<p>To see how far the dates moved, sign in as <strong>Site Administrator</strong>, open <strong>Audit log</strong> and choose <strong>Sample data</strong>. The entry <strong>Sample data loaded</strong> says, for example, &quot;Dates moved forward by 14 days (2 weeks)&quot;. Then do one of these:</p>
+<ul>
+<li><strong>Add that many days</strong> to every date in the tutorials. For example, with 14 days, 15 January 2027 becomes 29 January 2027.</li>
+<li><strong>Load the workbooks&#39; own dates</strong>, so that the tutorials match exactly. This deletes your data and loads it again:<pre><code>docker compose down -v
+docker compose up --build -d --scale seed=0
+docker compose run --rm seed python -m rosters.seed --no-shift</code></pre></li>
 </ul>
 <p>The application uses your computer&#39;s real date as <strong>today</strong>. The tutorials were written on <strong>Saturday 19 December 2026</strong>, so a few things, for example the <strong>Today</strong> button and the dates that a new record starts <strong>from</strong>, depend on when you follow them. Each tutorial says how to get to the right dates.</p>
 <p>Some tutorials change the data. To start again with clean data, see <a href="#g0">Getting started</a>, section 5.</p>
@@ -489,7 +497,7 @@ figcaption{margin-top:8px;font-size:14px;color:var(--mute);max-width:72ch}
 <ul>
 <li>Choose who you are with <strong>Switch user</strong>. Each sample account has a role.</li>
 <li>The menu depends on your permissions. The server checks every request.</li>
-<li>The sample data uses real dates: published up to Sunday 27 December 2026, draft after it.</li>
+<li>The tutorials use the workbooks&#39; dates: published up to Sunday 27 December 2026, draft after it. Rosters moves the sample data by whole weeks to match today: see <strong>The dates in the tutorials</strong> in the <a href="#home">tutorials overview</a>.</li>
 <li><code>docker compose down -v</code> and <code>docker compose up --build -d</code> give you clean data.</li>
 </ul>
 <h2>Next</h2>
@@ -3606,7 +3614,7 @@ Team 2 (day 1 on Thu 31 Dec 2026):  31 1 2 = D, 3 4 5 = N, ...</code></pre><p>Th
 <p>The end of the minor set. See the appendices: <a href="#a1">A1. Sample data at a glance</a>, <a href="#a2">A2. Glossary</a>, <a href="#a3">A3. The checks</a>.</p>
 <nav class="pn"><a href="#n10">‹ N10 Accounts and roles</a><a href="#a1">A1 Sample data ›</a></nav></article>
 <article id="v-a1" data-set="appendix" hidden><h1>A1. Sample data at a glance</h1>
-<p>The sample data comes from the client&#39;s three workbooks: <strong>Train Control</strong>, <strong>Integrated Systems</strong> and <strong>O&amp;M Perth</strong>. Every name and SAP number in it is made up: the real ones never enter the project. The dates are the real workbook dates.</p>
+<p>The sample data comes from the client&#39;s three workbooks: <strong>Train Control</strong>, <strong>Integrated Systems</strong> and <strong>O&amp;M Perth</strong>. Every name and SAP number in it is made up: the real ones never enter the project. The dates on this page are the workbooks&#39; own. When Rosters loads the data, it moves every date by whole weeks to match today: see <strong>The dates in the tutorials</strong> in the <a href="#home">tutorials overview</a>.</p>
 <p>This page describes the data as it is <strong>after a fresh load</strong>. Tutorials that change the data (see the table at the top of each one) add to it.</p>
 <h2>The organisation</h2>
 <div class="scroll"><table><thead><tr>

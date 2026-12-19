@@ -116,7 +116,7 @@ Why is this the only way? Rosters keeps an **audit log** of every change, and no
 
 - Choose who you are with **Switch user**. Each sample account has a role.
 - The menu depends on your permissions. The server checks every request.
-- The sample data uses real dates: published up to Sunday 27 December 2026, draft after it.
+- The tutorials use the workbooks' dates: published up to Sunday 27 December 2026, draft after it. Rosters moves the sample data by whole weeks to match today: see **The dates in the tutorials** in the [tutorials overview](README.md).
 - `docker compose down -v` and `docker compose up --build -d` give you clean data.
 
 ## Next
