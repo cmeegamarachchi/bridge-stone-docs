@@ -1,5 +1,7 @@
 # Rosters prototype: tutorials
 
+> **Out of date.** These tutorials describe the first prototype, which no longer exists. For the current version of Rosters, see the [version 4 tutorials](../v4/README.md).
+
 These tutorials teach you how to use the Rosters prototype. You use the real application and the real sample data. Each tutorial explains one idea, and then you try it on the screen.
 
 The tutorials are for anyone who must learn the application: client staff, testers, business analysts and engineers. You do not need to know how the system is built. The English is simple on purpose. Sentences are short, and every special word is explained the first time it is used. The [glossary](A2-glossary.md) has all of the words in one place.
