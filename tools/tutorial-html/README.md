@@ -4,7 +4,7 @@ Builds [`tutorials/v4/html/`](../../tutorials/v4/html/index.html): one HTML page
 
 There are two parts:
 
-1. **Screenshots.** `shots.mjs` drives a browser through the tutorials, in order, on a scratch copy of Rosters, and saves about 57 screenshots. It changes the scratch data as the tutorials do, so each run starts from fresh data.
+1. **Screenshots.** `shots.mjs` drives a browser through the tutorials, in order, on a scratch copy of Rosters, and saves about 58 screenshots. It changes the scratch data as the tutorials do, so each run starts from fresh data.
 2. **The page.** `build.mjs` turns the Markdown tutorials into one page (`page.css`, `page.js`), puts each screenshot at the end of its step, and copies the screenshots to `html/img/`.
 
 The captions and the step each screenshot belongs to are in `build.mjs` (`FIGS`). What each screenshot shows is in `shots.mjs`. Keep the two in step.

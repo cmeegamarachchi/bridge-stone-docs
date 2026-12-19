@@ -315,7 +315,7 @@ figcaption{margin-top:8px;font-size:14px;color:var(--mute);max-width:72ch}
 <li>Most tutorials work in <strong>January 2027</strong>, in the draft.</li>
 </ul>
 <p>When Rosters loads the sample data, it <strong>moves every date by whole weeks</strong>, so that the sample stays current. Monday 14 December 2026 in the workbooks becomes the Monday of the week in which you load the data. A Monday stays a Monday, and the roster is the same, only later. Public holidays move too, and keep their names. If you load the data in the week of 14 December 2026, nothing moves.</p>
-<p>To see how far the dates moved, sign in as <strong>Site Administrator</strong>, open <strong>Audit log</strong> and choose <strong>Sample data</strong>. The entry <strong>Sample data loaded</strong> says, for example, &quot;Dates moved forward by 14 days (2 weeks)&quot;. Then do one of these:</p>
+<p>To see how far the dates moved, sign in as <strong>Site Administrator</strong>, open <strong>Audit log</strong> and choose <strong>Sample data</strong>. The entry <strong>Sample Data Loaded</strong> says, for example, &quot;Dates moved forward by 14 days (2 weeks)&quot;. Then do one of these:</p>
 <ul>
 <li><strong>Add that many days</strong> to every date in the tutorials. For example, with 14 days, 15 January 2027 becomes 29 January 2027.</li>
 <li><strong>Load the workbooks&#39; own dates</strong>, so that the tutorials match exactly. This deletes your data and loads it again:<pre><code>docker compose down -v
@@ -492,7 +492,7 @@ docker compose run --rm seed python -m rosters.seed --no-shift</code></pre></li>
 <li>In the roster-manager folder, stop everything and delete the database:<pre><code>docker compose down -v</code></pre>The <code>-v</code> deletes the database volume. <strong>Everything</strong> in the database is deleted: your changes, and also any work that is not part of the sample data.</li>
 <li>Start again:<pre><code>docker compose up --build -d</code></pre>The sample data loads again, as on the first start.</li>
 </ol>
-<p>Why is this the only way? Rosters keeps an <strong>audit log</strong> of every change, and nobody can delete entries from it, not even the application. So you cannot &quot;undo&quot; a tutorial inside the application. You can only start with a new database.</p>
+<p>Why is this the only way? Rosters keeps an <strong>audit log</strong> of every change, and nobody can delete entries from it, not even the application. So you cannot &quot;undo&quot; a tutorial inside the application. (<strong>Undo</strong> in the roster grid takes back only your own changes from the last day, one at a time.) To start again, you need a new database.</p>
 <h2>Remember</h2>
 <ul>
 <li>Choose who you are with <strong>Switch user</strong>. Each sample account has a role.</li>
@@ -802,6 +802,10 @@ docker compose run --rm seed python -m rosters.seed --no-shift</code></pre></li>
 <td>Lists every publication.</td>
 </tr>
 <tr>
+<td><strong>Undo</strong></td>
+<td>Takes back your last change in this page (see <a href="#m2">M2</a>). Grey when there is nothing to undo.</td>
+</tr>
+<tr>
 <td><strong>Cell details</strong></td>
 <td>Opens the details of the selected cell (see <a href="#m3">M3</a>).</td>
 </tr>
@@ -984,7 +988,7 @@ Not published yet</code></pre><ul>
 </tr>
 <tr>
 <td><strong>Time</strong></td>
-<td>25 minutes</td>
+<td>30 minutes</td>
 </tr>
 <tr>
 <td><strong>Requirements</strong></td>
@@ -1004,6 +1008,7 @@ Not published yet</code></pre><ul>
 <li>How to give a code by typing it, and how to give one code to a range of days, or to chosen weekdays only.</li>
 <li>How to use the <strong>pick list</strong>, which shows only the codes a person may have, and says why the others are not allowed.</li>
 <li>How to make a cell blank, and how to send it back to the rotation&#39;s value.</li>
+<li>How to undo a change with <strong>Ctrl+Z</strong> or the <strong>Undo</strong> button.</li>
 </ul>
 <h2>The idea</h2>
 <p>Each day, the rotation says <strong>when</strong> a person works: Day, Night or off. The supervisor says <strong>what</strong> they do, by giving a code. On a working day the cell starts with the <strong>expected code</strong> (<code>D</code> or <code>N</code>). The supervisor replaces it with a code such as <code>DR D</code> (Dampier, Day) or <code>BA1 N</code> (Breaks 1, Night).</p>
@@ -1065,7 +1070,25 @@ Not published yet</code></pre><p>The <strong>Checks</strong> button in the toolb
 <li>With the cell still selected, press <strong>Delete</strong>. A message says <strong>Back to the rotation&#39;s value</strong>. The cell shows <code>D</code> again: <strong>Expected from the rotation, not yet given a place</strong>.</li>
 </ol>
 <p><strong>Delete</strong> removes what a supervisor set and returns the cell to what the rotation gives. The pick list has the same action: <strong>Back to the rotation</strong>.</p>
-<h3>Step 5. Select across teams</h3>
+<h3>Step 5. Undo a change</h3>
+<p><strong>Delete</strong> goes back to the rotation&#39;s value, not to what the cell had before. To take back a change exactly, use <strong>Undo</strong>.</p>
+<ol>
+<li>Click <strong>Morgan Holt</strong>&#39;s cell on <strong>Sunday 10 January</strong> (<code>D</code>). Type <code>al</code> and press <strong>Enter</strong>. The cell shows <code>AL</code> (Annual Leave).</li>
+<li>Press <strong>Ctrl+Z</strong> (on a Mac, <strong>⌘Z</strong>). A message says <strong>Undone</strong>. The cell shows <code>D</code> again.</li>
+<li>Do not press <strong>Ctrl+Z</strong> again: it would undo your change before that, the <strong>Delete</strong> from Step 4. The <strong>Undo</strong> button in the toolbar is grey only when this page has nothing left to undo.</li>
+</ol>
+<p>Undo puts back everything the change touched, exactly as it was: the code, the note, the planned hours and any cover mark. For a swap, it puts back every cell of the swap. You can also click <strong>Undo</strong> in the toolbar, or <strong>Undo</strong> on the message that some changes show (for example <strong>Back to the rotation&#39;s value</strong>).</p>
+<p>Each press undoes one change, the last one first. Some rules:</p>
+<ul>
+<li>You can undo only <strong>your own</strong> changes, made <strong>in this page</strong>. The page remembers your last 20 changes, and forgets them when you reload it.</li>
+<li>A change can be undone for <strong>one day</strong>.</li>
+<li>If <strong>anyone</strong> changed one of those cells after you, nothing is undone. The message says <strong>Not undone: 1 of the cells changed since that change. Reload the roster to see them.</strong> Undo never overwrites a later change.</li>
+<li>Undo changes the <strong>draft</strong> only. It does not take back a publication.</li>
+<li>The audit log records each undo as <strong>Roster Undone</strong> (<a href="#n11">N11</a>).</li>
+</ul>
+<figure><button class="zoom" type="button" aria-label="Enlarge"><img src="img/m2-undo.png" alt="After Ctrl+Z: Morgan Holt&#39;s cell on 10 January is D again, and the message says Undone." width="1440" height="900" loading="lazy"></button><figcaption>After Ctrl+Z: Morgan Holt&#39;s cell on 10 January is D again, and the message says Undone.</figcaption></figure>
+
+<h3>Step 6. Select across teams</h3>
 <ol>
 <li>Click <strong>Tatum Tull</strong>&#39;s cell on <strong>Sunday 10 January</strong> (the last row of Team 1).</li>
 <li>Hold <strong>Shift</strong> and click <strong>Winter Fry</strong>&#39;s cell on the same day (the first row of Team 2). The status line says <strong>2 × 1 selected</strong>.</li>
@@ -1077,6 +1100,7 @@ Not published yet</code></pre><p>The <strong>Checks</strong> button in the toolb
 <li>You gave codes by typing, to one cell and to a range of days.</li>
 <li>You saw the pick list, which offers only codes the person may have on that day, and explains the others.</li>
 <li>You made a cell blank, and sent it back to the rotation&#39;s value with <strong>Delete</strong>.</li>
+<li>You took back a change exactly with <strong>Undo</strong> (<strong>Ctrl+Z</strong>).</li>
 <li>Each change was checked at once. The <strong>Checks</strong> button showed the result for the cells you changed.</li>
 </ul>
 <h2>When something goes wrong</h2>
@@ -1105,6 +1129,21 @@ Not published yet</code></pre><p>The <strong>Checks</strong> button in the toolb
 <td>You tried to change a row or a date that your role does not allow.</td>
 <td>Ask the superintendent, who may edit every team.</td>
 </tr>
+<tr>
+<td>&quot;Not undone: … of the cells changed since that change&quot;</td>
+<td>Someone (perhaps you) changed one of the cells after the change you tried to undo.</td>
+<td>Reload the roster, look at the cells, and change them by hand.</td>
+</tr>
+<tr>
+<td>&quot;That change can no longer be undone&quot;</td>
+<td>The change is more than a day old, or someone else made it.</td>
+<td>Change the cells by hand.</td>
+</tr>
+<tr>
+<td>The <strong>Undo</strong> button is grey after a reload</td>
+<td>The page forgets its list of changes when it reloads.</td>
+<td>Change the cells by hand.</td>
+</tr>
 </tbody></table></div><h2>Keyboard summary</h2>
 <div class="scroll"><table><thead><tr>
 <th>Keys</th>
@@ -1129,6 +1168,10 @@ Not published yet</code></pre><p>The <strong>Checks</strong> button in the toolb
 <tr>
 <td>Delete</td>
 <td>Back to the rotation&#39;s value</td>
+</tr>
+<tr>
+<td>Ctrl+Z (⌘Z on a Mac)</td>
+<td>Undo your last change</td>
 </tr>
 <tr>
 <td>F2</td>
@@ -1384,7 +1427,10 @@ Not published yet</code></pre><p>The <strong>Checks</strong> button in the toolb
 <figure><button class="zoom" type="button" aria-label="Enlarge"><img src="img/m4-covering.png" alt="After the swap, each person also shows in the other team&#39;s part of the grid, with a Covering icon." width="1440" height="900" loading="lazy"></button><figcaption>After the swap, each person also shows in the other team&#39;s part of the grid, with a Covering icon.</figcaption></figure>
 
 <h3>Part 3: remove a mark</h3>
-<p>In the cell details, <strong>Remove the mark</strong> removes the cover mark. For a swap it removes the mark from both halves. The codes stay as they are. To undo the codes too, select the cells and press <strong>Delete</strong> (back to the rotation&#39;s value).</p>
+<p>In the cell details, <strong>Remove the mark</strong> removes the cover mark. For a swap it removes the mark from both halves. The codes stay as they are. To send the codes back to the rotation too, select the cells and press <strong>Delete</strong> (back to the rotation&#39;s value).</p>
+<blockquote>
+<p><strong>Undo.</strong> Right after you mark an extra shift or record a swap, <strong>Undo</strong> (<strong>Ctrl+Z</strong>, or <strong>Undo</strong> on the message) puts every cell back as it was before: codes and marks. See <a href="#m2">M2</a>, Step 5.</p>
+</blockquote>
 <h2>What just happened</h2>
 <ul>
 <li>You gave work on a day off, and Rosters asked for an <strong>extra shift</strong> mark. It proposed the team covered from the rotations.</li>
@@ -3577,7 +3623,7 @@ Team 2 (day 1 on Thu 31 Dec 2026):  31 1 2 = D, 3 4 5 = N, ...</code></pre><p>Th
 <li>The table has <strong>When</strong>, <strong>Who</strong>, <strong>What</strong> and <strong>Reason</strong>. The newest entries are first. If you followed N10, the first rows are by <strong>Site Administrator</strong>: <strong>Role Assigned</strong> and <strong>User Created</strong>, each with a small tag naming the kind of record (<code>UserAccount</code>), and below them <strong>Role Created</strong> for the role you made.</li>
 <li>Click a row. It opens and shows <strong>Before</strong> and <strong>After</strong>: the values of each field. For a new record there is only <strong>After</strong>.</li>
 <li>In the <strong>Area</strong> list, choose <strong>Codes</strong>. Only code changes are shown: the codes you created in <a href="#n8">N8</a>, then the codes that <strong>Sample data</strong> created. Open the entry for <code>TR PD D</code>: <strong>After</strong> lists the settings it was created with: <code>code</code> TR PD D, <code>kind</code> training, <code>trains_on_id</code> (the id of <code>PD D</code>), and the others.</li>
-<li>Choose <strong>Roster edits and publications</strong>. You see the roster changes of the major set, if you followed it: <strong>Roster Codes Set</strong>, <strong>Roster Swap</strong>, <strong>Roster Published</strong>, each by the person who did it.</li>
+<li>Choose <strong>Roster edits and publications</strong>. You see the roster changes of the major set, if you followed it: <strong>Roster Codes Set</strong>, <strong>Roster Undone</strong> (from <a href="#m2">M2</a>, Step 5), <strong>Roster Swap</strong>, <strong>Roster Published</strong>, each by the person who did it.</li>
 <li>At the bottom, <strong>Newer</strong> and <strong>Older</strong> move 50 entries at a time.</li>
 </ol>
 <p>The areas: <strong>All changes</strong>, <strong>Roster edits and publications</strong>, <strong>People</strong>, <strong>Teams</strong>, <strong>Supervisors and superintendents</strong>, <strong>Departments</strong>, <strong>Places and needs</strong>, <strong>Codes</strong>, <strong>Rotations</strong>, <strong>Shifts</strong>, <strong>Calendar</strong>, <strong>Qualifications</strong>, <strong>Roles</strong> and <strong>Accounts</strong>.</p>
@@ -3602,7 +3648,7 @@ Team 2 (day 1 on Thu 31 Dec 2026):  31 1 2 = D, 3 4 5 = N, ...</code></pre><p>Th
 <tr>
 <td>You want to undo a change</td>
 <td>The audit log is a record, not an undo.</td>
-<td>Make the opposite change. It is recorded too.</td>
+<td>In the roster grid, <strong>Undo</strong> (<strong>Ctrl+Z</strong>) takes back your own recent changes (<a href="#m2">M2</a>); it is recorded as <strong>Roster Undone</strong>. Anywhere else, make the opposite change. It is recorded too.</td>
 </tr>
 </tbody></table></div><h2>Remember</h2>
 <ul>
@@ -4313,6 +4359,10 @@ Team 2 (day 1 on Thu 31 Dec 2026):  31 1 2 = D, 3 4 5 = N, ...</code></pre><p>Th
 <tr>
 <td><strong>Training</strong> (kind)</td>
 <td>A code for training, on a work code or in general. It never staffs a place.</td>
+</tr>
+<tr>
+<td><strong>Undo</strong></td>
+<td>Takes back your own last change in the roster grid, exactly as it was (<strong>Ctrl+Z</strong> or the <strong>Undo</strong> button). Only for a day, and never over someone&#39;s later change. (<a href="#m2">M2</a>)</td>
 </tr>
 <tr>
 <td><strong>Vacant</strong></td>

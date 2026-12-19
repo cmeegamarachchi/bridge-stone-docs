@@ -30,7 +30,7 @@ The sample data was loaded through the same services as any other change, so the
 3. The table has **When**, **Who**, **What** and **Reason**. The newest entries are first. If you followed N10, the first rows are by **Site Administrator**: **Role Assigned** and **User Created**, each with a small tag naming the kind of record (`UserAccount`), and below them **Role Created** for the role you made.
 4. Click a row. It opens and shows **Before** and **After**: the values of each field. For a new record there is only **After**.
 5. In the **Area** list, choose **Codes**. Only code changes are shown: the codes you created in [N8](08-allocation-codes.md), then the codes that **Sample data** created. Open the entry for `TR PD D`: **After** lists the settings it was created with: `code` TR PD D, `kind` training, `trains_on_id` (the id of `PD D`), and the others.
-6. Choose **Roster edits and publications**. You see the roster changes of the major set, if you followed it: **Roster Codes Set**, **Roster Swap**, **Roster Published**, each by the person who did it.
+6. Choose **Roster edits and publications**. You see the roster changes of the major set, if you followed it: **Roster Codes Set**, **Roster Undone** (from [M2](../major/02-give-codes.md), Step 5), **Roster Swap**, **Roster Published**, each by the person who did it.
 7. At the bottom, **Newer** and **Older** move 50 entries at a time.
 
 The areas: **All changes**, **Roster edits and publications**, **People**, **Teams**, **Supervisors and superintendents**, **Departments**, **Places and needs**, **Codes**, **Rotations**, **Shifts**, **Calendar**, **Qualifications**, **Roles** and **Accounts**.
@@ -44,7 +44,7 @@ The areas: **All changes**, **Roster edits and publications**, **People**, **Tea
 | What you see | What it means | What to do |
 |---|---|---|
 | **Audit log** is not in the menu | Your roles have no **Audit.Read**. | Ask an administrator ([N10](10-accounts-and-roles.md)). |
-| You want to undo a change | The audit log is a record, not an undo. | Make the opposite change. It is recorded too. |
+| You want to undo a change | The audit log is a record, not an undo. | In the roster grid, **Undo** (**Ctrl+Z**) takes back your own recent changes ([M2](../major/02-give-codes.md)); it is recorded as **Roster Undone**. Anywhere else, make the opposite change. It is recorded too. |
 
 ## Remember
 

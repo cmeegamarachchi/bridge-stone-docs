@@ -91,7 +91,7 @@ The tutorials use the **dates in the client's workbooks**:
 
 When Rosters loads the sample data, it **moves every date by whole weeks**, so that the sample stays current. Monday 14 December 2026 in the workbooks becomes the Monday of the week in which you load the data. A Monday stays a Monday, and the roster is the same, only later. Public holidays move too, and keep their names. If you load the data in the week of 14 December 2026, nothing moves.
 
-To see how far the dates moved, sign in as **Site Administrator**, open **Audit log** and choose **Sample data**. The entry **Sample data loaded** says, for example, "Dates moved forward by 14 days (2 weeks)". Then do one of these:
+To see how far the dates moved, sign in as **Site Administrator**, open **Audit log** and choose **Sample data**. The entry **Sample Data Loaded** says, for example, "Dates moved forward by 14 days (2 weeks)". Then do one of these:
 
 - **Add that many days** to every date in the tutorials. For example, with 14 days, 15 January 2027 becomes 29 January 2027.
 - **Load the workbooks' own dates**, so that the tutorials match exactly. This deletes your data and loads it again:

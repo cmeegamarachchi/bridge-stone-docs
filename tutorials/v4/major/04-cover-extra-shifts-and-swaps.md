@@ -78,7 +78,9 @@ The worked cells show two small arrows. Open the details (**F2**) of Finley on 1
 
 ### Part 3: remove a mark
 
-In the cell details, **Remove the mark** removes the cover mark. For a swap it removes the mark from both halves. The codes stay as they are. To undo the codes too, select the cells and press **Delete** (back to the rotation's value).
+In the cell details, **Remove the mark** removes the cover mark. For a swap it removes the mark from both halves. The codes stay as they are. To send the codes back to the rotation too, select the cells and press **Delete** (back to the rotation's value).
+
+> **Undo.** Right after you mark an extra shift or record a swap, **Undo** (**Ctrl+Z**, or **Undo** on the message) puts every cell back as it was before: codes and marks. See [M2](02-give-codes.md), Step 5.
 
 ## What just happened
 

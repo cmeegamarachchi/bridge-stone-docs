@@ -110,7 +110,7 @@ Some tutorials change the data. To go back to the sample data as it was:
    ```
    The sample data loads again, as on the first start.
 
-Why is this the only way? Rosters keeps an **audit log** of every change, and nobody can delete entries from it, not even the application. So you cannot "undo" a tutorial inside the application. You can only start with a new database.
+Why is this the only way? Rosters keeps an **audit log** of every change, and nobody can delete entries from it, not even the application. So you cannot "undo" a tutorial inside the application. (**Undo** in the roster grid takes back only your own changes from the last day, one at a time.) To start again, you need a new database.
 
 ## Remember
 

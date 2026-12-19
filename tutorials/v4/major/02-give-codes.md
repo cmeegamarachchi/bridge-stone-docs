@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Sign in as** | Iris Hurst (supervisor of Train Control Team 1) |
-| **Time** | 25 minutes |
+| **Time** | 30 minutes |
 | **Requirements** | REQ-63, REQ-65, REQ-66, REQ-50, REQ-53, REQ-70, CHK-13 |
 | **Before you start** | [M1. Read the roster grid](01-read-the-roster-grid.md) |
 | **Changes the data** | Yes. You give codes to Team 1 in January 2027. |
@@ -14,6 +14,7 @@
 - How to give a code by typing it, and how to give one code to a range of days, or to chosen weekdays only.
 - How to use the **pick list**, which shows only the codes a person may have, and says why the others are not allowed.
 - How to make a cell blank, and how to send it back to the rotation's value.
+- How to undo a change with **Ctrl+Z** or the **Undo** button.
 
 ## The idea
 
@@ -83,7 +84,25 @@ Sometimes a person who is rostered does not work, and there is no leave code for
 
 **Delete** removes what a supervisor set and returns the cell to what the rotation gives. The pick list has the same action: **Back to the rotation**.
 
-### Step 5. Select across teams
+### Step 5. Undo a change
+
+**Delete** goes back to the rotation's value, not to what the cell had before. To take back a change exactly, use **Undo**.
+
+1. Click **Morgan Holt**'s cell on **Sunday 10 January** (`D`). Type `al` and press **Enter**. The cell shows `AL` (Annual Leave).
+2. Press **Ctrl+Z** (on a Mac, **⌘Z**). A message says **Undone**. The cell shows `D` again.
+3. Do not press **Ctrl+Z** again: it would undo your change before that, the **Delete** from Step 4. The **Undo** button in the toolbar is grey only when this page has nothing left to undo.
+
+Undo puts back everything the change touched, exactly as it was: the code, the note, the planned hours and any cover mark. For a swap, it puts back every cell of the swap. You can also click **Undo** in the toolbar, or **Undo** on the message that some changes show (for example **Back to the rotation's value**).
+
+Each press undoes one change, the last one first. Some rules:
+
+- You can undo only **your own** changes, made **in this page**. The page remembers your last 20 changes, and forgets them when you reload it.
+- A change can be undone for **one day**.
+- If **anyone** changed one of those cells after you, nothing is undone. The message says **Not undone: 1 of the cells changed since that change. Reload the roster to see them.** Undo never overwrites a later change.
+- Undo changes the **draft** only. It does not take back a publication.
+- The audit log records each undo as **Roster Undone** ([N11](../minor/11-audit-log.md)).
+
+### Step 6. Select across teams
 
 1. Click **Tatum Tull**'s cell on **Sunday 10 January** (the last row of Team 1).
 2. Hold **Shift** and click **Winter Fry**'s cell on the same day (the first row of Team 2). The status line says **2 × 1 selected**.
@@ -95,6 +114,7 @@ Sometimes a person who is rostered does not work, and there is no leave code for
 - You gave codes by typing, to one cell and to a range of days.
 - You saw the pick list, which offers only codes the person may have on that day, and explains the others.
 - You made a cell blank, and sent it back to the rotation's value with **Delete**.
+- You took back a change exactly with **Undo** (**Ctrl+Z**).
 - Each change was checked at once. The **Checks** button showed the result for the cells you changed.
 
 ## When something goes wrong
@@ -105,6 +125,9 @@ Sometimes a person who is rostered does not work, and there is no leave code for
 | "Work on a day off" | You gave a work code on a day when the person's rotation has no shift. | See [M4](04-cover-extra-shifts-and-swaps.md): mark it as an extra shift, record a swap, or choose **Not now**. |
 | "… row(s) you cannot change are left out" | Part of your selection is in a team you do not supervise. | Nothing: those rows are not changed. |
 | "You do not have permission for this (Roster.Edit)" | You tried to change a row or a date that your role does not allow. | Ask the superintendent, who may edit every team. |
+| "Not undone: … of the cells changed since that change" | Someone (perhaps you) changed one of the cells after the change you tried to undo. | Reload the roster, look at the cells, and change them by hand. |
+| "That change can no longer be undone" | The change is more than a day old, or someone else made it. | Change the cells by hand. |
+| The **Undo** button is grey after a reload | The page forgets its list of changes when it reloads. | Change the cells by hand. |
 
 ## Keyboard summary
 
@@ -115,6 +138,7 @@ Sometimes a person who is rostered does not work, and there is no leave code for
 | Type a code | Give it to the selection |
 | Enter, or double-click | Pick from the allowed codes |
 | Delete | Back to the rotation's value |
+| Ctrl+Z (⌘Z on a Mac) | Undo your last change |
 | F2 | Note, hours, swap, extra shift ([M3](03-notes-hours-and-day-notes.md), [M4](04-cover-extra-shifts-and-swaps.md)) |
 | Esc | Clear the selection |
 

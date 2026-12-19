@@ -46,6 +46,10 @@ await step("m2", async () => {
   await page.keyboard.press("Enter"); await settle(); await quiet();
   await cell("Oren Sutton", 5).click(); await page.keyboard.press("Enter"); await page.waitForTimeout(1500); await shot("m2-picklist");
   await page.locator("[role=dialog] button:not([disabled])", { hasText: "BA2 D" }).first().click(); await settle(); await quiet();
+  // Step 5: type AL into Morgan Holt's cell, then Ctrl+Z puts D back (and the data is unchanged).
+  await cell("Morgan Holt", 6).click(); await page.keyboard.type("al"); await page.waitForTimeout(400);
+  await page.keyboard.press("Enter"); await settle();
+  await page.keyboard.press("Control+z"); await settle(); await shot("m2-undo"); await quiet();
 });
 
 // ---------------------------------------------------------------- M3

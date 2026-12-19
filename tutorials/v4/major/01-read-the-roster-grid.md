@@ -48,6 +48,7 @@ The toolbar at the top has:
 | **Checks** | Opens the checks for the period (see [M5](05-the-checks.md)). After you change cells, the button shows the result of the checks for those cells. |
 | **Publish** | Publishes a part of the roster (see [M6](06-publish-and-versions.md)). |
 | **Versions** | Lists every publication. |
+| **Undo** | Takes back your last change in this page (see [M2](02-give-codes.md)). Grey when there is nothing to undo. |
 | **Cell details** | Opens the details of the selected cell (see [M3](03-notes-hours-and-day-notes.md)). |
 | **Codes** | The legend: every code of the department with its colour and description. |
 | Keyboard icon | The keyboard shortcuts. |

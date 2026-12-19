@@ -70,6 +70,7 @@ The special words that the tutorials use, in alphabetical order. The tutorial in
 | **Team** | A group of workers in one department, with one supervisor, a default rotation, and an optional funded headcount. ([N6](minor/06-teams-and-appointments.md)) |
 | **Trains on** | The work code a training code is for, for example `TR NW D` trains on `NW D`. ([N8](minor/08-allocation-codes.md)) |
 | **Training** (kind) | A code for training, on a work code or in general. It never staffs a place. |
+| **Undo** | Takes back your own last change in the roster grid, exactly as it was (**Ctrl+Z** or the **Undo** button). Only for a day, and never over someone's later change. ([M2](major/02-give-codes.md)) |
 | **Vacant** | A row for a missing person in a team with a funded headcount. ([N6](minor/06-teams-and-appointments.md)) |
 | **Version** | One publication of a team's roster for a range of dates. It never changes. ([M6](major/06-publish-and-versions.md)) |
 | **Warning** | A finding that does not stop publication. You must acknowledge it. ([M5](major/05-the-checks.md)) |
