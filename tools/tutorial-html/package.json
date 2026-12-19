@@ -1,0 +1,15 @@
+{
+  "name": "rosters-tutorial-html",
+  "private": true,
+  "type": "module",
+  "description": "Takes the tutorial screenshots and builds tutorials/v4/html/.",
+  "scripts": {
+    "shots": "node shots.mjs",
+    "build": "node build.mjs",
+    "look": "node look.mjs"
+  },
+  "dependencies": {
+    "marked": "12.0.2",
+    "playwright": "1.66.1"
+  }
+}

@@ -9,6 +9,7 @@ The code is in a separate repository: **[cmeegamarachchi/roster-manager](https:/
 | Folder | What it contains | Who it is for |
 |---|---|---|
 | [`tutorials/v4/`](tutorials/v4/README.md) | Step-by-step tutorials for **version 4** of Rosters, in two sets: **major** (the daily work with rosters) and **minor** (setup and administration). Each tutorial explains one idea, and then you try it in the running application with the sample data. Start with the [tutorial index](tutorials/v4/README.md). | Client staff, testers, business analysts and engineers who must learn the application |
+| [`tools/tutorial-html/`](tools/tutorial-html/README.md) | The scripts that take the screenshots and build the HTML version of the tutorials (`tutorials/v4/html/`). | Whoever updates the tutorials |
 | [`tutorials/prototype/`](tutorials/prototype/README.md) | The tutorials for the first prototype (desks, pods and shift plans). **Out of date**: that prototype no longer exists. Kept for reference. | Nobody, for new work |
 | [`plans/`](plans/prototype-implementation-plan.md) | The [prototype implementation plan](plans/prototype-implementation-plan.md): how the first prototype was built. **Out of date**, kept for reference. | People who want the history |
 

@@ -4,6 +4,8 @@ These tutorials teach you to use **Rosters**, the workforce planning application
 
 They describe version 4 of Rosters: departments, teams, places and **allocation codes**. This version was built from the [version 4 requirements](https://github.com/cmeegamarachchi/roster-manager/blob/main/docs/requirments/v4/05.domain-requirements-for-review-v4.md). The older tutorials in [`../prototype/`](../prototype/README.md) describe the first prototype (desks, pods and shift plans). That prototype no longer exists.
 
+**With screenshots:** [`html/index.html`](html/index.html) is the same tutorials as one page, with a screenshot beside each step. Download the repository and open the file in a browser. It is built by [`tools/tutorial-html/`](../../tools/tutorial-html/README.md).
+
 ## Two sets: major and minor
 
 The tutorials are in two sets.
