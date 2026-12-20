@@ -11,7 +11,8 @@
         "SyncfusionInc.Document-Viewer-VSCode-Extensions@4.0.5",
         "RandomFractalsInc.vscode-vega-viewer",
         "harehare.portable-kanban",
-        "Anthropic.claude-code"
+        "Anthropic.claude-code",
+        "ms-vscode.live-server"
       ],
       "settings": {
         "workbench.editorAssociations": {
